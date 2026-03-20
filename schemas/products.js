@@ -36,4 +36,24 @@ let productSchema = mongoose.Schema(
     }, {
     timestamps: true
 })
+productSchema.post('save', async function (doc, next) {
+    try {
+        const Inventory = mongoose.model('inventory');
+        const existingInventory = await Inventory.findOne({ product: doc._id });
+        
+        if (!existingInventory) {
+            await Inventory.create({
+                product: doc._id,
+                stock: 0,
+                reserved: 0,
+                soldCount: 0
+            });
+        }
+        next();
+    } catch (error) {
+        console.error('Lỗi khi tạo Inventory tự động:', error);
+        next(error);
+    }
+});
+
 module.exports = mongoose.model('product', productSchema)
